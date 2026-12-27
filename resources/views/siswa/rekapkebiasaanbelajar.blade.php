@@ -1,0 +1,625 @@
+@extends('layouts.siswa.app')
+@section('title', 'Dashboard Siswa')
+@section('content')
+
+
+<link rel="stylesheet"
+      href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@latest/dist/tabler-icons.min.css">
+<style>
+/* STATISTIK CARD */
+.kaih-card {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    min-height: 95px;
+    padding: 16px;
+    border: 1px solid #e9edf2;
+    border-radius: 10px;
+    background: #ffffff;
+    transition: all .2s ease;
+}
+
+.kaih-card:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 4px 12px rgba(0, 0, 0, .06);
+}
+
+/* ICON */
+.kaih-card-icon {
+    width: 45px;
+    height: 45px;
+    min-width: 45px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 10px;
+    font-size: 23px;
+}
+
+/* WARNA ICON */
+.card-total .kaih-card-icon {
+    background: #eaf1ff;
+    color: #2563eb;
+}
+
+.card-success .kaih-card-icon {
+    background: #e8f7ef;
+    color: #16a34a;
+}
+
+.card-danger .kaih-card-icon {
+    background: #fdecec;
+    color: #dc2626;
+}
+
+.card-warning .kaih-card-icon {
+    background: #fff5df;
+    color: #d97706;
+}
+
+/* INFORMASI */
+.kaih-card-info {
+    min-width: 0;
+}
+
+.kaih-card-info span {
+    display: block;
+    margin-bottom: 5px;
+    font-size: 12px;
+    font-weight: 500;
+    color: #6b7280;
+}
+
+.kaih-card-info h3 {
+    margin: 0;
+    font-size: 25px;
+    font-weight: 700;
+    line-height: 1.2;
+    color: #263238;
+}
+
+.kaih-card-info h3 small {
+    font-size: 11px;
+    font-weight: 400;
+    color: #89919b;
+}
+
+/* PROGRESS */
+.kaih-progress {
+    width: 90px;
+    height: 5px;
+    margin-top: 7px;
+    overflow: hidden;
+    border-radius: 10px;
+    background: #f1e5c9;
+}
+
+.kaih-progress div {
+    height: 100%;
+    border-radius: 10px;
+    background: #d97706;
+}
+
+/* RESPONSIVE */
+@media (max-width: 576px) {
+    .kaih-card {
+        min-height: 80px;
+        padding: 10px;
+        gap: 9px;
+        border-radius: 8px;
+    }
+
+    .kaih-card-icon {
+        width: 35px;
+        height: 35px;
+        min-width: 35px;
+        font-size: 19px;
+        border-radius: 8px;
+    }
+
+    .kaih-card-info span {
+        font-size: 10px;
+        margin-bottom: 4px;
+    }
+
+    .kaih-card-info h3 {
+        font-size: 20px;
+    }
+
+    .kaih-card-info h3 small {
+        font-size: 9px;
+    }
+
+    .kaih-progress {
+        width: 65px;
+        height: 4px;
+    }
+}
+</style>
+
+<div class="pc-container">
+  <div class="pc-content">
+    <div class="row">
+    <div class="container-fluid">
+
+        {{-- FUTURISTIC STATISTICS --}}
+        <div class="row g-3 mb-4">
+
+            {{-- Total Jurnal --}}
+            <div class="col-xl-3 col-md-6 col-6">
+                <div class="kaih-card card-total">
+                    <div class="kaih-card-icon">
+                        <i class="ti ti-calendar"></i>
+                    </div>
+                    <div class="kaih-card-info">
+                        <span>Total Jurnal</span>
+                        <h3>{{ $total ?? 0 }} <small>Hari</small></h3>
+                    </div>
+                </div>
+            </div>
+
+            {{-- Hari Belajar --}}
+            <div class="col-xl-3 col-md-6 col-6">
+                <div class="kaih-card card-success">
+                    <div class="kaih-card-icon">
+                        <i class="ti ti-book"></i>
+                    </div>
+                    <div class="kaih-card-info">
+                        <span>Hari Belajar</span>
+                        <h3>{{ $hariBelajar ?? 0 }} <small>Hari</small></h3>
+                    </div>
+                </div>
+            </div>
+
+            {{-- Total Durasi --}}
+            <div class="col-xl-3 col-md-6 col-6">
+                <div class="kaih-card card-danger">
+                    <div class="kaih-card-icon">
+                        <i class="ti ti-clock-hour-4"></i>
+                    </div>
+                    <div class="kaih-card-info">
+                        <span>Total Durasi</span>
+                        <h3>{{ $totalDurasi ?? 0 }} <small>Menit</small></h3>
+                    </div>
+                </div>
+            </div>
+
+            {{-- Persentase --}}
+            <div class="col-xl-3 col-md-6 col-6">
+                <div class="kaih-card card-warning">
+                    <div class="kaih-card-icon">
+                        <i class="ti ti-chart-donut"></i>
+                    </div>
+                    <div class="kaih-card-info">
+                        <span>Persentase Belajar</span>
+                        <h3>{{ $persentase ?? 0 }}<small>%</small></h3>
+
+                        <div class="kaih-progress">
+                            <div style="width: {{ min(100, max(0, $persentase ?? 0)) }}%"></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+
+        {{-- FILTER --}}
+        <div class="card border-0 shadow-sm mb-4">
+            <div class="card-body p-3">
+                <form method="GET">
+                    <div class="row g-2 align-items-end">
+
+                        {{-- Bulan --}}
+                        <div class="col-lg-4 col-md-5 col-6">
+                            <label class="form-label small fw-semibold mb-1">
+                                Bulan
+                            </label>
+
+                            <select name="bulan" class="form-select form-select-sm">
+                                @for($i = 1; $i <= 12; $i++)
+                                    <option value="{{ $i }}"
+                                        {{ request('bulan', date('n')) == $i ? 'selected' : '' }}>
+                                        {{ DateTime::createFromFormat('!m', $i)->format('F') }}
+                                    </option>
+                                @endfor
+                            </select>
+                        </div>
+
+                        {{-- Tahun --}}
+                        <div class="col-lg-4 col-md-4 col-6">
+                            <label class="form-label small fw-semibold mb-1">
+                                Tahun
+                            </label>
+
+                            <select name="tahun" class="form-select form-select-sm">
+                                @for($i = date('Y'); $i >= 2025; $i--)
+                                    <option value="{{ $i }}"
+                                        {{ request('tahun', date('Y')) == $i ? 'selected' : '' }}>
+                                        {{ $i }}
+                                    </option>
+                                @endfor
+                            </select>
+                        </div>
+
+                        {{-- Tombol Tampilkan --}}
+                        <div class="col-lg-4 col-md-3 col-12">
+                            <button type="submit" class="btn btn-primary btn-sm w-100">
+                                <i class="ti ti-search me-1"></i>
+                                Tampilkan
+                            </button>
+                        </div>
+
+                    </div>
+                </form>
+            </div>
+        </div>
+
+        {{-- REKAP GEMAR BELAJAR --}}
+        <div class="card border-0 shadow-sm mb-4">
+
+            {{-- HEADER --}}
+            <div class="card-header bg-white py-3 px-3 d-flex justify-content-between align-items-center">
+                <div>
+                    <h5 class="mb-0 fw-bold">Rekap Gemar Belajar</h5>
+                    <small class="text-muted">Riwayat jurnal kebiasaan belajar</small>
+                </div>
+
+                <button class="btn btn-primary btn-sm"
+                        data-bs-toggle="modal"
+                        data-bs-target="#modalKebiasaanBelajar">
+                    <i class="ti ti-plus me-1"></i>
+                    Tambah Jurnal
+                </button>
+            </div>
+
+            {{-- BODY --}}
+            <div class="card-body p-3">
+                <div class="table-responsive">
+
+                    <table class="table table-hover table-bordered align-middle mb-0 jurnal-table">
+
+                        <thead>
+                            <tr>
+                                <th width="55">No</th>
+                                <th>Tanggal</th>
+                                <th>Status</th>
+                                <th>Durasi</th>
+                                <th>Tempat</th>
+                                <th>Materi</th>
+                                <th>Sumber</th>
+                                <th>Catatan</th>
+                                <th>Verifikasi</th>
+                                <th width="90">Aksi</th>
+                            </tr>
+                        </thead>
+
+                        <tbody>
+
+                            @forelse($data as $key => $item)
+
+                                <tr>
+
+                                    {{-- NOMOR --}}
+                                    <td class="text-center">
+                                        {{ $key + 1 }}
+                                    </td>
+
+                                    {{-- TANGGAL --}}
+                                    <td>
+                                        {{ \Carbon\Carbon::parse($item->tanggal)->translatedFormat('d F Y') }}
+                                    </td>
+
+                                    {{-- STATUS --}}
+                                    <td>
+                                        @if($item->status)
+                                            <span class="badge bg-success-subtle text-success">
+                                                <i class="ti ti-check me-1"></i>
+                                                Belajar
+                                            </span>
+                                        @else
+                                            <span class="badge bg-danger-subtle text-danger">
+                                                <i class="ti ti-x me-1"></i>
+                                                Tidak Belajar
+                                            </span>
+                                        @endif
+                                    </td>
+
+                                    {{-- DURASI --}}
+                                    <td>
+                                        <span class="fw-semibold">
+                                            {{ $item->durasi ? $item->durasi . ' Menit' : '-' }}
+                                        </span>
+                                    </td>
+
+                                    {{-- TEMPAT --}}
+                                    <td>
+                                        {{ $item->tempat ?? '-' }}
+                                    </td>
+
+                                    {{-- MATERI --}}
+                                    <td>
+                                        {{ $item->materi ?? '-' }}
+                                    </td>
+
+                                    {{-- SUMBER --}}
+                                    <td>
+                                        {{ $item->sumber ?? '-' }}
+                                    </td>
+
+                                    {{-- CATATAN --}}
+                                    <td>
+                                        {{ $item->catatan ?? '-' }}
+                                    </td>
+
+                                    {{-- VERIFIKASI --}}
+                                    <td>
+                                        @if ($item->verifikasi?->status === 'diterima')
+                                            <span class="badge bg-success">
+                                                Sudah Diverifikasi
+                                            </span>
+                                        @elseif ($item->verifikasi?->status === 'ditolak')
+                                            <span class="badge bg-danger">
+                                                Ditolak
+                                            </span>
+                                        @else
+                                            <span class="badge bg-warning text-dark">
+                                                Menunggu Verifikasi
+                                            </span>
+                                        @endif
+
+                                        @if ($item->verifikasi?->catatan)
+                                            <div class="small text-danger mt-1">
+                                                {{ $item->verifikasi->catatan }}
+                                            </div>
+                                        @endif
+                                    </td>
+
+                                    {{-- AKSI --}}
+                                    <td class="text-center">
+                                        <form action="{{ route('siswa.kebiasaanbelajar.destroy', $item->id) }}"
+                                            method="POST"
+                                            class="form-hapus-jurnal d-inline">
+
+                                            @csrf
+                                            @method('DELETE')
+
+                                            <button type="submit"
+                                                    class="btn btn-sm btn-outline-danger"
+                                                    title="Hapus jurnal">
+                                                <i class="ti ti-trash"></i>
+                                            </button>
+
+                                        </form>
+                                    </td>
+
+                                </tr>
+
+                            @empty
+
+                                <tr>
+                                    <td colspan="10" class="text-center py-4 text-muted">
+                                        <i class="ti ti-book-off fs-3 d-block mb-2"></i>
+                                        Belum ada jurnal Kebiasaan Belajar.
+                                    </td>
+                                </tr>
+
+                            @endforelse
+
+                        </tbody>
+
+                    </table>
+
+                </div>
+            </div>
+
+        </div>
+
+    </div>
+  </div>
+</div>
+
+{{-- MODAL TAMBAH JURNAL GEMAR BELAJAR --}}
+<div class="modal fade" id="modalKebiasaanBelajar" tabindex="-1">
+    <div class="modal-dialog">
+
+        <form action="{{ route('siswa.kebiasaanbelajar.store') }}" method="POST">
+            @csrf
+
+            <div class="modal-content">
+
+                {{-- HEADER --}}
+                <div class="modal-header">
+                    <h5 class="modal-title">
+                        <i class="ti ti-book me-1"></i>
+                        Tambah Jurnal Gemar Belajar
+                    </h5>
+
+                    <button type="button" class="btn-close"
+                        data-bs-dismiss="modal"></button>
+                </div>
+
+                {{-- BODY --}}
+                <div class="modal-body">
+
+                    {{-- TANGGAL --}}
+                    <div class="mb-3">
+                        <label class="form-label">Tanggal</label>
+                        <input type="date"
+                            name="tanggal"
+                            class="form-control"
+                            value="{{ date('Y-m-d') }}"
+                            required>
+                    </div>
+
+                    {{-- STATUS BELAJAR --}}
+                    <div class="mb-3">
+                        <label class="form-label">Status Belajar</label>
+
+                        <select name="status" class="form-select" required>
+                            <option value="">-- Pilih Status --</option>
+                            <option value="1">Belajar</option>
+                            <option value="0">Tidak Belajar</option>
+                        </select>
+                    </div>
+
+                    {{-- DURASI --}}
+                    <div class="mb-3">
+                        <label class="form-label">Durasi Belajar (Menit)</label>
+                        <input type="number"
+                            name="durasi"
+                            class="form-control"
+                            min="0"
+                            placeholder="Contoh: 60">
+                    </div>
+
+                    {{-- TEMPAT --}}
+                    <div class="mb-3">
+                        <label class="form-label">Tempat Belajar</label>
+                        <input type="text"
+                            name="tempat"
+                            class="form-control"
+                            placeholder="Contoh: Rumah, Perpustakaan, Sekolah">
+                    </div>
+
+                    {{-- MATERI --}}
+                    <div class="mb-3">
+                        <label class="form-label">Materi yang Dipelajari</label>
+                        <input type="text"
+                            name="materi"
+                            class="form-control"
+                            placeholder="Contoh: Matematika - Persamaan Linear">
+                    </div>
+
+                    {{-- SUMBER --}}
+                    <div class="mb-3">
+                        <label class="form-label">Sumber Belajar</label>
+                        <input type="text"
+                            name="sumber"
+                            class="form-control"
+                            placeholder="Contoh: Buku, Internet, YouTube">
+                    </div>
+
+                    {{-- CATATAN --}}
+                    <div class="mb-3">
+                        <label class="form-label">Catatan (Opsional)</label>
+                        <textarea name="catatan"
+                            rows="3"
+                            class="form-control"
+                            placeholder="Ceritakan kegiatan belajar hari ini..."></textarea>
+                    </div>
+
+                </div>
+
+                {{-- FOOTER --}}
+                <div class="modal-footer">
+                    <button type="button"
+                        class="btn btn-secondary"
+                        data-bs-dismiss="modal">
+                        Batal
+                    </button>
+
+                    <button type="submit" class="btn btn-primary">
+                        <i class="ti ti-device-floppy me-1"></i>
+                        Simpan
+                    </button>
+                </div>
+
+            </div>
+        </form>
+
+    </div>
+</div>
+
+{{-- TOASTIFY CSS --}}
+<link rel="stylesheet"
+    href="https://cdn.jsdelivr.net/npm/toastify-js/src/toastify.min.css">
+
+{{-- TOASTIFY JS --}}
+<script src="https://cdn.jsdelivr.net/npm/toastify-js"></script>
+
+{{-- SWEETALERT2 --}}
+<script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+
+
+{{-- NOTIFIKASI SUKSES --}}
+@if(session('success'))
+<script>
+    document.addEventListener('DOMContentLoaded', function () {
+        Toastify({
+            text: @json(session('success')),
+            duration: 3000,
+            gravity: "top",
+            position: "right",
+            close: true,
+            stopOnFocus: true,
+            style: {
+                background: "#28a745",
+                borderRadius: "8px"
+            }
+        }).showToast();
+    });
+</script>
+@endif
+
+
+{{-- NOTIFIKASI ERROR --}}
+@if($errors->any())
+<script>
+    document.addEventListener('DOMContentLoaded', function () {
+        Toastify({
+            text: @json($errors->first()),
+            duration: 4000,
+            gravity: "top",
+            position: "right",
+            close: true,
+            style: {
+                background: "#dc3545",
+                borderRadius: "8px"
+            }
+        }).showToast();
+    });
+</script>
+@endif
+
+
+{{-- KONFIRMASI HAPUS JURNAL --}}
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+
+    document.querySelectorAll('.form-hapus-jurnal').forEach(function(form) {
+
+        form.addEventListener('submit', function(e) {
+
+            e.preventDefault();
+
+            Swal.fire({
+                title: 'Apakah Anda yakin?',
+                text: 'Data jurnal Gemar Belajar yang dihapus tidak dapat dikembalikan!',
+                icon: 'warning',
+
+                showCancelButton: true,
+
+                confirmButtonColor: '#d33',
+                cancelButtonColor: '#6c757d',
+
+                confirmButtonText: 'Ya, Hapus!',
+                cancelButtonText: 'Batal',
+
+                reverseButtons: true
+
+            }).then((result) => {
+
+                if (result.isConfirmed) {
+                    form.submit();
+                }
+
+            });
+
+        });
+
+    });
+
+});
+</script>
+
+@endsection
